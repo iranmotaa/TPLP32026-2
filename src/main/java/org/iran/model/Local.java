@@ -2,6 +2,9 @@ package org.iran.model;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "locais")
 public class Local {
@@ -13,6 +16,9 @@ public class Local {
     private Integer capacidade;
     private String endereco;
 
+    @OneToMany(mappedBy = "local")
+    private List<Evento> eventos = new ArrayList<>();
+
     public Local() {}
 
     public Long getId() { return id; }
@@ -23,4 +29,6 @@ public class Local {
     public void setCapacidade(Integer capacidade) { this.capacidade = capacidade; }
     public String getEndereco() { return endereco; }
     public void setEndereco(String endereco) { this.endereco = endereco; }
+    public List<Evento> getEventos() { return eventos; }
+    public void setEventos(List<Evento> eventos) { this.eventos = eventos; }
 }
