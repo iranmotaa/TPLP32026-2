@@ -20,7 +20,7 @@ public class Conexao {
         } catch (SQLException e) {
             System.err.println("Erro ao conectar com o banco de dados: " + e.getMessage());
         }
-        
+
         return conexao;
     }
 
