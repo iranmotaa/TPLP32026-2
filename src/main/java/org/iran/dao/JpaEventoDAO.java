@@ -1,110 +1,105 @@
 package org.iran.dao;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import org.iran.model.Evento;
-import org.iran.util.Conexao;
+import org.iran.util.JPAUtil;
 
-import java.sql.*;
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 public class JpaEventoDAO implements EventoDAO {
 
     @Override
-    public void inserir(Evento evento){
-        String sql = "INSERT INTO eventos (nome, data, descricao) VALUES (?, ?, ?)";
+    public void inserir(Evento evento) {
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
 
-        try (Connection conexao = Conexao.conectar(); PreparedStatement stmt = conexao.prepareStatement(sql)) {
+        try {
+            tx.begin();
 
-            stmt.setString(1,evento.getNome());
-            stmt.setObject(2, evento.getData());
-            stmt.setString(3, evento.getDescricao());
+            em.persist(evento);
 
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao inserir evento: ", e);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw new RuntimeException("Erro ao inserir evento: " + e.getMessage(), e);
+        } finally {
+            em.close();
         }
-
     }
 
     @Override
     public List<Evento> listarTodos() {
-        String sql = "SELECT * from eventos";
-        List<Evento> lista = new ArrayList<>();
+        EntityManager em = JPAUtil.getEntityManager();
 
-        try (Connection conexao = Conexao.conectar();
-             PreparedStatement stmt = conexao.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                Evento evento = new Evento();
-                evento.setId(rs.getLong("id"));
-                evento.setNome(rs.getString("nome"));
-                evento.setData(rs.getObject("data", LocalDate.class));
-                evento.setDescricao(rs.getString("descricao"));
-
-                lista.add(evento);
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao listar eventos: ", e);
+        try {
+            return em.createQuery("SELECT e FROM Evento e", Evento.class).getResultList();
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Erro ao listar eventos: " + e.getMessage(), e);
+        } finally {
+            em.close();
         }
-
-        return lista;
     }
 
     @Override
     public Evento buscarPorId(Long id) {
-        String sql = "SELECT * FROM eventos "+
-                     "WHERE id = ?";
-        Evento evento = null;
+        EntityManager em = JPAUtil.getEntityManager();
 
-        try (Connection conexao = Conexao.conectar(); PreparedStatement stmt = conexao.prepareStatement(sql)) {
-            stmt.setLong(1, id);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    evento = new Evento();
-                    evento.setId(rs.getLong("id"));
-                    evento.setNome(rs.getString("nome"));
-                    evento.setData(rs.getObject("data", LocalDate.class));
-                    evento.setDescricao(rs.getString("descricao"));
-                }
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao listar evento: ", e);
+        try {
+            return em.find(Evento.class, id);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Erro ao buscar evento: " + e.getMessage(), e);
+        } finally {
+            em.close();
         }
-
-        return evento;
     }
 
     @Override
     public void alterar(Evento evento) {
-        String sql = "UPDATE eventos SET nome = ?, data = ?, descricao = ? " +
-                     "WHERE id = ?";
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
 
-        try (Connection conexao = Conexao.conectar(); PreparedStatement stmt = conexao.prepareStatement(sql)) {
-            stmt.setString(1, evento.getNome());
-            stmt.setObject(2, evento.getData());
-            stmt.setString(3, evento.getDescricao());
-            stmt.setLong(4, evento.getId());
+        try {
+            tx.begin();
 
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao alterar evento: ", e);
+            em.merge(evento);
+
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+
+            throw new RuntimeException("Erro ao alterar evento: " + e.getMessage(), e);
+        } finally {
+            em.close();
         }
     }
 
     @Override
     public void excluir(Long id) {
-        String sql = "DELETE FROM eventos "+
-                     "WHERE id = ?";
-        try (Connection conexao = Conexao.conectar(); PreparedStatement stmt = conexao.prepareStatement(sql)) {
-            stmt.setLong(1, id);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Erro ao excluir evento: ", e);
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+
+        try {
+            tx.begin();
+
+            Evento evento = em.find(Evento.class, id);
+
+            if (evento != null) {
+                em.remove(evento);
+            }
+
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw new RuntimeException("Erro ao excluir evento: " + e.getMessage(), e);
+        } finally {
+            em.close();
         }
     }
 }

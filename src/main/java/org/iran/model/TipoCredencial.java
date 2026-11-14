@@ -1,8 +1,8 @@
 package org.iran.model;
 
 public enum TipoCredencial {
-    Participante,
-    Palestrante,
-    Organizador,
-    Convidado
+    PARTICIPANTE,
+    PALESTRANTE,
+    ORGANIZADOR,
+    CONVIDADO
 }
