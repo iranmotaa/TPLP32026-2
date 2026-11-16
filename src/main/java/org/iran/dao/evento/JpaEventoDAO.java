@@ -1,4 +1,4 @@
-package org.iran.dao;
+package org.iran.dao.evento;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
@@ -16,9 +16,7 @@ public class JpaEventoDAO implements EventoDAO {
 
         try {
             tx.begin();
-
             em.persist(evento);
-
             tx.commit();
         } catch (RuntimeException e) {
             if (tx.isActive()) {
@@ -63,15 +61,12 @@ public class JpaEventoDAO implements EventoDAO {
 
         try {
             tx.begin();
-
             em.merge(evento);
-
             tx.commit();
         } catch (RuntimeException e) {
             if (tx.isActive()) {
                 tx.rollback();
             }
-
             throw new RuntimeException("Erro ao alterar evento: " + e.getMessage(), e);
         } finally {
             em.close();

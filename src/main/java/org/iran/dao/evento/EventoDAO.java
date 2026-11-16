@@ -1,4 +1,4 @@
-package org.iran.dao;
+package org.iran.dao.evento;
 
 import org.iran.model.Evento;
 
