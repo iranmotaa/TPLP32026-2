@@ -33,7 +33,7 @@ public class JpaEventoDAO implements EventoDAO {
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
-            return em.createQuery("SELECT e FROM Evento e", Evento.class).getResultList();
+            return em.createQuery("SELECT e FROM Evento e LEFT JOIN FETCH e.local", Evento.class).getResultList();
         } catch (RuntimeException e) {
             throw new RuntimeException("Erro ao listar eventos: " + e.getMessage(), e);
         } finally {
@@ -46,7 +46,12 @@ public class JpaEventoDAO implements EventoDAO {
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
-            return em.find(Evento.class, id);
+            return em.createQuery(
+                    "SELECT e FROM Evento e LEFT JOIN FETCH e.local WHERE e.id = :id", Evento.class)
+                    .setParameter("id", id)
+                    .getResultStream()
+                    .findFirst()
+                    .orElse(null);
         } catch (RuntimeException e) {
             throw new RuntimeException("Erro ao buscar evento: " + e.getMessage(), e);
         } finally {
