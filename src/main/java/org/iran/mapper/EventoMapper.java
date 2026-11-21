@@ -6,10 +6,14 @@ import org.iran.model.Evento;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 
 public class EventoMapper {
 
-    public static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    // STRICT (e "uuuu") rejeita datas inexistentes como 31/02; no modo padrão (SMART) elas
+    // seriam corrigidas em silêncio para 28/02.
+    public static final DateTimeFormatter FORMATO_DATA =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     public Evento dtoToEntity(EventoDTO dto) {
         Evento evento = new Evento();
