@@ -25,53 +25,52 @@ public class InscricaoController {
 
     public InscricaoResponseDTO inscrever(InscricaoDTO dto) {
         if (dto.getParticipanteId() == null) {
-            return resposta("Falha na Inscrição: participante é obrigatório");
+            return resposta(false, "Falha na Inscrição: participante é obrigatório");
         }
         if (dto.getEventoId() == null) {
-            return resposta("Falha na Inscrição: evento é obrigatório");
+            return resposta(false, "Falha na Inscrição: evento é obrigatório");
         }
 
         try {
             if (participanteDao.buscarPorId(dto.getParticipanteId()) == null) {
-                return resposta("Falha na Inscrição: participante não encontrado");
+                return resposta(false, "Falha na Inscrição: participante não encontrado");
             }
             Evento evento = eventoDao.buscarPorId(dto.getEventoId());
             if (evento == null) {
-                return resposta("Falha na Inscrição: evento não encontrado");
+                return resposta(false, "Falha na Inscrição: evento não encontrado");
             }
             if (participanteDao.estaInscrito(dto.getParticipanteId(), dto.getEventoId())) {
-                return resposta("Falha na Inscrição: participante já está inscrito neste evento");
+                return resposta(false, "Falha na Inscrição: participante já está inscrito neste evento");
             }
 
             Integer capacidade = evento.getLocal() == null ? null : evento.getLocal().getCapacidade();
             if (capacidade != null && eventoDao.contarInscritos(evento.getId()) >= capacidade) {
-                return resposta("Falha na Inscrição: evento lotado (capacidade do local: " + capacidade + ")");
+                return resposta(false, "Falha na Inscrição: evento lotado (capacidade do local: " + capacidade + ")");
             }
 
             participanteDao.inscrever(dto.getParticipanteId(), dto.getEventoId());
-            return resposta("Inscrição Realizada com Sucesso!");
+            return resposta(true, "Inscrição Realizada com Sucesso!");
         } catch (RuntimeException e) {
-            return resposta("Falha na Inscrição: " + e.getMessage());
+            return resposta(false, "Falha na Inscrição: " + e.getMessage());
         }
     }
 
     public InscricaoResponseDTO cancelar(InscricaoDTO dto) {
         if (dto.getParticipanteId() == null || dto.getEventoId() == null) {
-            return resposta("Falha no Cancelamento: participante e evento são obrigatórios");
+            return resposta(false, "Falha no Cancelamento: participante e evento são obrigatórios");
         }
 
         try {
             if (!participanteDao.estaInscrito(dto.getParticipanteId(), dto.getEventoId())) {
-                return resposta("Falha no Cancelamento: participante não está inscrito neste evento");
+                return resposta(false, "Falha no Cancelamento: participante não está inscrito neste evento");
             }
             participanteDao.cancelarInscricao(dto.getParticipanteId(), dto.getEventoId());
-            return resposta("Cancelamento Realizado com Sucesso!");
+            return resposta(true, "Cancelamento Realizado com Sucesso!");
         } catch (RuntimeException e) {
-            return resposta("Falha no Cancelamento: " + e.getMessage());
+            return resposta(false, "Falha no Cancelamento: " + e.getMessage());
         }
     }
 
-    /** Participantes inscritos em um evento. */
     public List<ParticipanteDTO> findParticipantesByEvento(Long eventoId) {
         List<ParticipanteDTO> dtos = new ArrayList<>();
         for (Participante participante : eventoDao.listarParticipantes(eventoId)) {
@@ -80,7 +79,6 @@ public class InscricaoController {
         return dtos;
     }
 
-    /** Eventos em que um participante está inscrito. */
     public List<EventoDTO> findEventosByParticipante(Long participanteId) {
         List<EventoDTO> dtos = new ArrayList<>();
         for (Evento evento : participanteDao.listarEventos(participanteId)) {
@@ -89,8 +87,9 @@ public class InscricaoController {
         return dtos;
     }
 
-    private InscricaoResponseDTO resposta(String mensagem) {
+    private InscricaoResponseDTO resposta(boolean sucesso, String mensagem) {
         InscricaoResponseDTO rdto = new InscricaoResponseDTO();
+        rdto.setSucesso(sucesso);
         rdto.setMensagem(mensagem);
         return rdto;
     }
