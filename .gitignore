@@ -37,3 +37,5 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Credenciais locais do banco ###
+db.properties

@@ -1,0 +1,8 @@
+# Copie este arquivo para "db.properties" (na raiz do projeto) e preencha.
+# O db.properties real está no .gitignore e NÃO deve ser commitado.
+
+# Opcional: se omitido, usa a URL definida no persistence.xml
+# db.url=jdbc:mysql://localhost:3306/SGE?createDatabaseIfNotExist=true&serverTimezone=UTC
+
+db.user=seu_usuario
+db.password=sua_senha
