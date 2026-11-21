@@ -12,7 +12,6 @@ public class JpaEventoDAO extends JpaGenericDAO<Evento, Long> implements EventoD
         super(Evento.class);
     }
 
-    // Carrega o local junto para evitar LazyInitializationException fora do EntityManager.
     @Override
     public List<Evento> listarTodos() {
         return consulta("listar", em ->
@@ -20,9 +19,6 @@ public class JpaEventoDAO extends JpaGenericDAO<Evento, Long> implements EventoD
                         .getResultList());
     }
 
-    // Evento é o lado inverso do @ManyToMany (o dono é Participante). Se houver inscritos,
-    // as linhas da tabela participantes_eventos precisam ser removidas antes, senão a
-    // chave estrangeira impede a exclusão. Ao excluir o evento, as inscrições são canceladas.
     @Override
     public void excluir(Long id) {
         transacao("excluir", em -> {

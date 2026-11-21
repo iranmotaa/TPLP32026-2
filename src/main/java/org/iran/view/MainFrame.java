@@ -20,7 +20,6 @@ public class MainFrame extends JFrame {
         abas.addTab("Credenciais", new CredencialPanel());
         abas.addTab("Inscrições", new InscricaoPanel());
 
-        // Ao trocar de aba, recarrega os dados dela (podem ter mudado em outra aba).
         abas.addChangeListener(e -> {
             Component aba = abas.getSelectedComponent();
             if (aba instanceof Recarregavel recarregavel) {

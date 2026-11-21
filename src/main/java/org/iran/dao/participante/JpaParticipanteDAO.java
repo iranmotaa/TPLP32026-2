@@ -12,7 +12,6 @@ public class JpaParticipanteDAO extends JpaGenericDAO<Participante, Long> implem
         super(Participante.class);
     }
 
-    // Carrega a credencial junto para evitar LazyInitializationException fora do EntityManager.
     @Override
     public List<Participante> listarTodos() {
         return consulta("listar", em ->

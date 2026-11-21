@@ -101,7 +101,6 @@ public class ParticipanteController {
         return null;
     }
 
-    // Só vale no cadastro: depois de criado, a credencial é alterada pelo CredencialController.
     private String validarCredencial(ParticipanteDTO dto) {
         if (!temCredencial(dto)) {
             return null;

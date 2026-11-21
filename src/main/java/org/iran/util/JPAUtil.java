@@ -32,11 +32,6 @@ public final class JPAUtil {
         }
     }
 
-    /**
-     * Lê as credenciais do banco sem deixá-las no código-fonte.
-     * Ordem de prioridade: variáveis de ambiente (DB_URL, DB_USER, DB_PASSWORD)
-     * e, se não existirem, o arquivo db.properties (ignorado pelo Git).
-     */
     private static Map<String, Object> carregarCredenciais() {
         Properties arquivo = lerArquivo();
 

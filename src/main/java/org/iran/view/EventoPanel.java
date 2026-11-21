@@ -28,7 +28,6 @@ public class EventoPanel extends JPanel implements Recarregavel {
     private final JTable tabela = ViewUtil.criarTabela(modelo);
     private final TitledBorder bordaFormulario = BorderFactory.createTitledBorder("Novo evento");
 
-    // Mesma ordem das linhas da tabela: guarda o DTO completo (inclusive o id do local).
     private final List<EventoDTO> eventos = new ArrayList<>();
     private Long idSelecionado;
 
@@ -84,7 +83,6 @@ public class EventoPanel extends JPanel implements Recarregavel {
             return;
         }
 
-        // Locais podem ter sido cadastrados em outra aba: refaz o combo mantendo a escolha atual.
         LocalDTO escolhido = (LocalDTO) cmbLocal.getSelectedItem();
         cmbLocal.removeAllItems();
         for (LocalDTO local : locais) {

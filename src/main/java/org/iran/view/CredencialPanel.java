@@ -27,7 +27,6 @@ public class CredencialPanel extends JPanel implements Recarregavel {
     private final JTable tabela = ViewUtil.criarTabela(modelo);
     private final TitledBorder bordaFormulario = BorderFactory.createTitledBorder("Nova credencial");
 
-    // Mesma ordem das linhas da tabela.
     private final List<CredencialDTO> credenciais = new ArrayList<>();
     private Long idSelecionado;
 
@@ -89,7 +88,6 @@ public class CredencialPanel extends JPanel implements Recarregavel {
             modelo.addRow(new Object[]{c.getId(), c.getCodigo(), c.getTipo(), c.getParticipanteNome()});
         }
 
-        // Em edição o combo mostra só o dono da credencial; no cadastro, lista quem ainda não tem uma.
         if (idSelecionado == null) {
             carregarParticipantesSemCredencial();
         }
@@ -165,7 +163,6 @@ public class CredencialPanel extends JPanel implements Recarregavel {
         txtCodigo.setText(ViewUtil.texto(credencial.getCodigo()));
         cmbTipo.setSelectedItem(credencial.getTipo());
 
-        // O vínculo com o participante não muda na edição: mostra o dono e trava o combo.
         ParticipanteDTO dono = new ParticipanteDTO();
         dono.setId(credencial.getParticipanteId());
         dono.setNome(credencial.getParticipanteNome());

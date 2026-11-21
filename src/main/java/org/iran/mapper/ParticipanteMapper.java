@@ -8,7 +8,6 @@ import org.iran.model.TipoCredencial;
 
 public class ParticipanteMapper {
 
-    /** Usado no cadastro: copia os dados básicos e, se informada, cria a credencial inicial. */
     public Participante dtoToEntity(ParticipanteDTO dto) {
         Participante participante = new Participante();
         participante.setId(dto.getId());
@@ -23,7 +22,6 @@ public class ParticipanteMapper {
         return participante;
     }
 
-    /** Copia só os dados básicos. A credencial é gerenciada pelo CredencialController. */
     public void copiarDados(ParticipanteDTO dto, Participante participante) {
         participante.setNome(dto.getNome());
         participante.setEmail(dto.getEmail());

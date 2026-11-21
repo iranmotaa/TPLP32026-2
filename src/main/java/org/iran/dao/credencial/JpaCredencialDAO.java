@@ -12,7 +12,6 @@ public class JpaCredencialDAO extends JpaGenericDAO<Credencial, Long> implements
         super(Credencial.class);
     }
 
-    // Carrega o participante junto para evitar LazyInitializationException fora do EntityManager.
     @Override
     public List<Credencial> listarTodos() {
         return consulta("listar", em ->
@@ -58,8 +57,6 @@ public class JpaCredencialDAO extends JpaGenericDAO<Credencial, Long> implements
         });
     }
 
-    // O dono do relacionamento é Participante (coluna credencial_id): é preciso
-    // desvincular antes de remover, senão a chave estrangeira impede a exclusão.
     @Override
     public void excluir(Long id) {
         transacao("excluir", em -> {

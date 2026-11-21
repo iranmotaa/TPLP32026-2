@@ -105,7 +105,6 @@ public class CredencialController {
         return dtos;
     }
 
-    /** Nomes dos tipos de credencial aceitos (para a interface montar a lista de opções). */
     public List<String> findTipos() {
         return Arrays.stream(TipoCredencial.values()).map(Enum::name).toList();
     }

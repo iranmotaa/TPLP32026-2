@@ -11,15 +11,12 @@ public class Main {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
-            // mantém o visual padrão do Swing
         }
         SwingUtilities.invokeLater(Main::iniciar);
     }
 
     private static void iniciar() {
         try {
-            // Abre uma conexão antes de montar a janela: se db.properties estiver ausente
-            // ou o MySQL estiver fora do ar, o erro aparece aqui de forma clara.
             JPAUtil.getEntityManager().close();
             new MainFrame().setVisible(true);
         } catch (RuntimeException | Error e) {

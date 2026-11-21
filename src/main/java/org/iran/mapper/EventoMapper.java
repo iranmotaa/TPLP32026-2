@@ -10,8 +10,6 @@ import java.time.format.ResolverStyle;
 
 public class EventoMapper {
 
-    // STRICT (e "uuuu") rejeita datas inexistentes como 31/02; no modo padrão (SMART) elas
-    // seriam corrigidas em silêncio para 28/02.
     public static final DateTimeFormatter FORMATO_DATA =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 

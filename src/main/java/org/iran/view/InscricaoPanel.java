@@ -31,7 +31,6 @@ public class InscricaoPanel extends JPanel implements Recarregavel {
     private final TitledBorder bordaInscritos = BorderFactory.createTitledBorder("Participantes inscritos no evento");
     private final TitledBorder bordaEventos = BorderFactory.createTitledBorder("Eventos do participante");
 
-    // Evita recarregar as tabelas várias vezes enquanto os combos estão sendo preenchidos.
     private boolean carregando;
 
     public InscricaoPanel() {
@@ -164,7 +163,6 @@ public class InscricaoPanel extends JPanel implements Recarregavel {
         return dto;
     }
 
-    /** Lista os participantes inscritos no evento escolhido no combo. */
     private void atualizarInscritos() {
         modeloInscritos.setRowCount(0);
         EventoDTO evento = (EventoDTO) cmbEvento.getSelectedItem();
@@ -185,7 +183,6 @@ public class InscricaoPanel extends JPanel implements Recarregavel {
         repaint();
     }
 
-    /** Lista os eventos em que o participante escolhido no combo está inscrito. */
     private void atualizarEventos() {
         modeloEventos.setRowCount(0);
         ParticipanteDTO participante = (ParticipanteDTO) cmbParticipante.getSelectedItem();

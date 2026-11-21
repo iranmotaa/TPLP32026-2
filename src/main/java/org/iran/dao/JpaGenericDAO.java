@@ -8,13 +8,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/**
- * Implementação JPA do CRUD genérico. Os DAOs específicos herdam desta classe
- * e só escrevem o que for particular da entidade (ex.: consultas com JOIN FETCH).
- *
- * @param <T>  tipo da entidade
- * @param <ID> tipo da chave primária
- */
 public abstract class JpaGenericDAO<T, ID> implements GenericDAO<T, ID> {
 
     private final Class<T> classe;
@@ -56,7 +49,6 @@ public abstract class JpaGenericDAO<T, ID> implements GenericDAO<T, ID> {
         });
     }
 
-    /** Executa uma operação de escrita em uma transação, com rollback em caso de erro. */
     protected void transacao(String operacao, Consumer<EntityManager> acao) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -75,7 +67,6 @@ public abstract class JpaGenericDAO<T, ID> implements GenericDAO<T, ID> {
         }
     }
 
-    /** Executa uma consulta (somente leitura) e fecha o EntityManager ao final. */
     protected <R> R consulta(String operacao, Function<EntityManager, R> acao) {
         EntityManager em = JPAUtil.getEntityManager();
 
