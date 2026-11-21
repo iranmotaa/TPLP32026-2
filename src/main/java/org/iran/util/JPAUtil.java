@@ -15,7 +15,7 @@ import java.util.Properties;
 public final class JPAUtil {
 
     private static final String PERSISTENCE_UNIT = "SGE-PU";
-    private static final Path ARQUIVO_CONFIG = Path.of("db.properties");
+    private static final String ARQUIVO_CONFIG = "db.properties";
 
     private static final EntityManagerFactory FACTORY =
             Persistence.createEntityManagerFactory(PERSISTENCE_UNIT, carregarCredenciais());
@@ -42,7 +42,8 @@ public final class JPAUtil {
         if (usuario == null || senha == null) {
             throw new IllegalStateException(
                     "Credenciais do banco não encontradas. Copie db.properties.example para "
-                            + "db.properties e preencha usuário e senha (ou defina DB_USER e DB_PASSWORD).");
+                            + "db.properties e preencha usuário e senha (ou defina DB_USER e DB_PASSWORD).\n"
+                            + "Procurado em: " + Path.of("").toAbsolutePath() + " e nas pastas acima dela.");
         }
 
         Map<String, Object> props = new HashMap<>();
@@ -56,12 +57,18 @@ public final class JPAUtil {
 
     private static Properties lerArquivo() {
         Properties props = new Properties();
-        if (Files.exists(ARQUIVO_CONFIG)) {
-            try (InputStream in = Files.newInputStream(ARQUIVO_CONFIG)) {
-                props.load(in);
-            } catch (IOException e) {
-                throw new IllegalStateException("Erro ao ler db.properties: " + e.getMessage(), e);
+        Path pasta = Path.of("").toAbsolutePath();
+        while (pasta != null) {
+            Path arquivo = pasta.resolve(ARQUIVO_CONFIG);
+            if (Files.exists(arquivo)) {
+                try (InputStream in = Files.newInputStream(arquivo)) {
+                    props.load(in);
+                } catch (IOException e) {
+                    throw new IllegalStateException("Erro ao ler " + arquivo + ": " + e.getMessage(), e);
+                }
+                return props;
             }
+            pasta = pasta.getParent();
         }
         return props;
     }
