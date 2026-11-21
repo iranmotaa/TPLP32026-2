@@ -12,6 +12,7 @@ import org.iran.model.Participante;
 import org.iran.model.TipoCredencial;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class CredencialController {
@@ -20,7 +21,6 @@ public class CredencialController {
     private final CredencialDAO dao = new JpaCredencialDAO();
     private final ParticipanteDAO participanteDao = new JpaParticipanteDAO();
 
-    /** Cria a credencial e a associa ao participante informado em dto.participanteId. */
     public CredencialResponseDTO add(CredencialDTO dto) {
         String erro = validar(dto);
         if (erro == null && dto.getParticipanteId() == null) {
@@ -50,7 +50,6 @@ public class CredencialController {
         }
     }
 
-    /** Altera código e tipo. O vínculo com o participante não muda aqui. */
     public CredencialResponseDTO update(CredencialDTO dto) {
         if (dto.getId() == null) {
             return resposta(null, "Falha na Alteração: id é obrigatório");
@@ -78,7 +77,6 @@ public class CredencialController {
         }
     }
 
-    /** Remove a credencial e desvincula do participante (o participante é mantido). */
     public CredencialResponseDTO delete(Long id) {
         try {
             if (id == null || dao.buscarPorId(id) == null) {
@@ -105,6 +103,11 @@ public class CredencialController {
             dtos.add(mapper.entityToDto(credencial));
         }
         return dtos;
+    }
+
+    /** Nomes dos tipos de credencial aceitos (para a interface montar a lista de opções). */
+    public List<String> findTipos() {
+        return Arrays.stream(TipoCredencial.values()).map(Enum::name).toList();
     }
 
     private String validar(CredencialDTO dto) {

@@ -17,6 +17,7 @@ public class MainFrame extends JFrame {
         abas.addTab("Eventos", new EventoPanel());
         abas.addTab("Locais", new LocalPanel());
         abas.addTab("Participantes", new ParticipantePanel());
+        abas.addTab("Credenciais", new CredencialPanel());
 
         // Ao trocar de aba, recarrega os dados dela (podem ter mudado em outra aba).
         abas.addChangeListener(e -> {
