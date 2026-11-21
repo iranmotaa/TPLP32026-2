@@ -8,28 +8,26 @@ import org.iran.model.TipoCredencial;
 
 public class ParticipanteMapper {
 
+    /** Usado no cadastro: copia os dados básicos e, se informada, cria a credencial inicial. */
     public Participante dtoToEntity(ParticipanteDTO dto) {
         Participante participante = new Participante();
         participante.setId(dto.getId());
         copiarDados(dto, participante);
+
+        if (dto.getCredencialCodigo() != null && !dto.getCredencialCodigo().isBlank()) {
+            Credencial credencial = new Credencial();
+            credencial.setCodigo(dto.getCredencialCodigo().trim());
+            credencial.setTipo(TipoCredencial.valueOf(dto.getCredencialTipo().trim().toUpperCase()));
+            participante.setCredencial(credencial);
+        }
         return participante;
     }
 
+    /** Copia só os dados básicos. A credencial é gerenciada pelo CredencialController. */
     public void copiarDados(ParticipanteDTO dto, Participante participante) {
         participante.setNome(dto.getNome());
         participante.setEmail(dto.getEmail());
         participante.setTelefone(dto.getTelefone());
-
-        if (dto.getCredencialCodigo() == null || dto.getCredencialCodigo().isBlank()) {
-            return;
-        }
-        Credencial credencial = participante.getCredencial();
-        if (credencial == null) {
-            credencial = new Credencial();
-            participante.setCredencial(credencial);
-        }
-        credencial.setCodigo(dto.getCredencialCodigo());
-        credencial.setTipo(TipoCredencial.valueOf(dto.getCredencialTipo().trim().toUpperCase()));
     }
 
     public ParticipanteDTO entityToDto(Participante entity) {

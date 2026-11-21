@@ -1,5 +1,7 @@
 package org.iran.controller;
 
+import org.iran.dao.credencial.CredencialDAO;
+import org.iran.dao.credencial.JpaCredencialDAO;
 import org.iran.dao.participante.JpaParticipanteDAO;
 import org.iran.dao.participante.ParticipanteDAO;
 import org.iran.dto.participante.ParticipanteDTO;
@@ -15,15 +17,22 @@ public class ParticipanteController {
 
     private final ParticipanteMapper mapper = new ParticipanteMapper();
     private final ParticipanteDAO dao = new JpaParticipanteDAO();
+    private final CredencialDAO credencialDao = new JpaCredencialDAO();
 
     public ParticipanteResponseDTO add(ParticipanteDTO dto) {
         String erro = validar(dto);
+        if (erro == null) {
+            erro = validarCredencial(dto);
+        }
         if (erro != null) {
             return resposta(null, "Falha na Inserção: " + erro);
         }
 
-        Participante participante = mapper.dtoToEntity(dto);
         try {
+            if (temCredencial(dto) && credencialDao.buscarPorCodigo(dto.getCredencialCodigo().trim()) != null) {
+                return resposta(null, "Falha na Inserção: código de credencial já está em uso");
+            }
+            Participante participante = mapper.dtoToEntity(dto);
             dao.inserir(participante);
             return resposta(participante, "Inserção Realizada com Sucesso!");
         } catch (RuntimeException e) {
@@ -89,17 +98,27 @@ public class ParticipanteController {
         if (dto.getEmail() == null || !dto.getEmail().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
             return "e-mail inválido";
         }
-        if (dto.getCredencialCodigo() != null && !dto.getCredencialCodigo().isBlank()) {
-            if (dto.getCredencialTipo() == null) {
-                return "tipo da credencial é obrigatório";
-            }
-            try {
-                TipoCredencial.valueOf(dto.getCredencialTipo().trim().toUpperCase());
-            } catch (IllegalArgumentException e) {
-                return "tipo de credencial inválido";
-            }
+        return null;
+    }
+
+    // Só vale no cadastro: depois de criado, a credencial é alterada pelo CredencialController.
+    private String validarCredencial(ParticipanteDTO dto) {
+        if (!temCredencial(dto)) {
+            return null;
+        }
+        if (dto.getCredencialTipo() == null) {
+            return "tipo da credencial é obrigatório";
+        }
+        try {
+            TipoCredencial.valueOf(dto.getCredencialTipo().trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return "tipo de credencial inválido";
         }
         return null;
+    }
+
+    private boolean temCredencial(ParticipanteDTO dto) {
+        return dto.getCredencialCodigo() != null && !dto.getCredencialCodigo().isBlank();
     }
 
     private ParticipanteResponseDTO resposta(Participante participante, String mensagem) {
