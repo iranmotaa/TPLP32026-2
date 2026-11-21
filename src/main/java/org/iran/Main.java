@@ -1,54 +1,36 @@
 package org.iran;
 
-import org.iran.controller.EventoController;
-import org.iran.controller.LocalController;
-import org.iran.controller.ParticipanteController;
-import org.iran.dto.evento.EventoDTO;
-import org.iran.dto.evento.EventoResponseDTO;
-import org.iran.dto.local.LocalDTO;
-import org.iran.dto.local.LocalResponseDTO;
-import org.iran.dto.participante.ParticipanteDTO;
-import org.iran.dto.participante.ParticipanteResponseDTO;
 import org.iran.util.JPAUtil;
+import org.iran.view.MainFrame;
+
+import javax.swing.*;
 
 public class Main {
+
     public static void main(String[] args) {
         try {
-            LocalController lc = new LocalController();
-            EventoController ec = new EventoController();
-            ParticipanteController pc = new ParticipanteController();
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            // mantém o visual padrão do Swing
+        }
+        SwingUtilities.invokeLater(Main::iniciar);
+    }
 
-            LocalDTO local = new LocalDTO();
-            local.setNome("Auditório Central");
-            local.setCapacidade(200);
-            local.setEndereco("Rua das Flores, 100");
-            LocalResponseDTO lrdto = lc.add(local);
-            System.out.println(lrdto.getId() + " - " + lrdto.getMensagem());
-
-            EventoDTO evento = new EventoDTO();
-            evento.setNome("Rock In Rio");
-            evento.setData("14/09/2027");
-            evento.setDescricao("Evento de Música");
-            evento.setLocalId(lrdto.getId());
-            EventoResponseDTO erdto = ec.add(evento);
-            System.out.println(erdto.getId() + " - " + erdto.getMensagem());
-
-            ParticipanteDTO participante = new ParticipanteDTO();
-            participante.setNome("Maria Silva");
-            participante.setEmail("maria@email.com");
-            participante.setTelefone("67999990000");
-            participante.setCredencialCodigo("CRED-" + System.currentTimeMillis());
-            participante.setCredencialTipo("PARTICIPANTE");
-            ParticipanteResponseDTO prdto = pc.add(participante);
-            System.out.println(prdto.getId() + " - " + prdto.getMensagem());
-
-            lc.findAll().forEach(l -> System.out.println("Local: " + l.getId() + " | " + l.getNome()));
-            ec.findAll().forEach(e -> System.out.println(
-                    "Evento: " + e.getId() + " | " + e.getNome() + " | " + e.getData() + " | " + e.getLocalNome()));
-            pc.findAll().forEach(p -> System.out.println(
-                    "Participante: " + p.getId() + " | " + p.getNome() + " | " + p.getCredencialCodigo()));
-        } finally {
-            JPAUtil.close();
+    private static void iniciar() {
+        try {
+            // Abre uma conexão antes de montar a janela: se db.properties estiver ausente
+            // ou o MySQL estiver fora do ar, o erro aparece aqui de forma clara.
+            JPAUtil.getEntityManager().close();
+            new MainFrame().setVisible(true);
+        } catch (RuntimeException | Error e) {
+            Throwable causa = e;
+            while (causa.getCause() != null) {
+                causa = causa.getCause();
+            }
+            JOptionPane.showMessageDialog(null,
+                    "Não foi possível iniciar a aplicação:\n" + causa.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
         }
     }
 }
