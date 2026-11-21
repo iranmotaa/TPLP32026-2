@@ -56,6 +56,9 @@ public class LocalController {
             if (id == null || dao.buscarPorId(id) == null) {
                 return resposta(null, "Falha na Exclusão: local não encontrado");
             }
+            if (dao.possuiEventos(id)) {
+                return resposta(null, "Falha na Exclusão: local possui eventos vinculados");
+            }
             dao.excluir(id);
             LocalResponseDTO rdto = new LocalResponseDTO();
             rdto.setId(id);
