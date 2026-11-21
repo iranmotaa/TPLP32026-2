@@ -46,4 +46,22 @@ public class JpaEventoDAO extends JpaGenericDAO<Evento, Long> implements EventoD
                         .findFirst()
                         .orElse(null));
     }
+
+    @Override
+    public List<Participante> listarParticipantes(Long eventoId) {
+        return consulta("listar participantes do", em ->
+                em.createQuery("SELECT p FROM Participante p LEFT JOIN FETCH p.credencial "
+                                + "WHERE p IN (SELECT pa FROM Participante pa JOIN pa.eventos e WHERE e.id = :id)",
+                                Participante.class)
+                        .setParameter("id", eventoId)
+                        .getResultList());
+    }
+
+    @Override
+    public long contarInscritos(Long eventoId) {
+        return consulta("contar inscritos do", em ->
+                em.createQuery("SELECT COUNT(p) FROM Participante p JOIN p.eventos e WHERE e.id = :id", Long.class)
+                        .setParameter("id", eventoId)
+                        .getSingleResult());
+    }
 }
