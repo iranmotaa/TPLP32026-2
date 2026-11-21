@@ -14,6 +14,7 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JTabbedPane abas = new JTabbedPane();
+        abas.addTab("Eventos", new EventoPanel());
         abas.addTab("Locais", new LocalPanel());
         abas.addTab("Participantes", new ParticipantePanel());
 
