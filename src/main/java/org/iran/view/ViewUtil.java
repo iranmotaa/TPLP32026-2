@@ -25,6 +25,11 @@ public final class ViewUtil {
                 == JOptionPane.YES_OPTION;
     }
 
+    /** Converte um valor possivelmente nulo em texto para exibir em campos e tabelas. */
+    public static String texto(Object valor) {
+        return valor == null ? "" : valor.toString();
+    }
+
     /** Modelo de tabela somente leitura: a edição é feita pelo formulário, não pela célula. */
     public static DefaultTableModel modeloTabela(String... colunas) {
         return new DefaultTableModel(colunas, 0) {

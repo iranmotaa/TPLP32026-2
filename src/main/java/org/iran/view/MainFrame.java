@@ -15,6 +15,7 @@ public class MainFrame extends JFrame {
 
         JTabbedPane abas = new JTabbedPane();
         abas.addTab("Locais", new LocalPanel());
+        abas.addTab("Participantes", new ParticipantePanel());
 
         // Ao trocar de aba, recarrega os dados dela (podem ter mudado em outra aba).
         abas.addChangeListener(e -> {
