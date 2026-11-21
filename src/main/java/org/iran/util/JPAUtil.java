@@ -6,9 +6,12 @@ import jakarta.persistence.Persistence;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
@@ -43,7 +46,7 @@ public final class JPAUtil {
             throw new IllegalStateException(
                     "Credenciais do banco não encontradas. Copie db.properties.example para "
                             + "db.properties e preencha usuário e senha (ou defina DB_USER e DB_PASSWORD).\n"
-                            + "Procurado em: " + Path.of("").toAbsolutePath() + " e nas pastas acima dela.");
+                            + "Procurado a partir de: " + pontosDePartida() + " (e nas pastas acima de cada uma).");
         }
 
         Map<String, Object> props = new HashMap<>();
@@ -57,20 +60,37 @@ public final class JPAUtil {
 
     private static Properties lerArquivo() {
         Properties props = new Properties();
-        Path pasta = Path.of("").toAbsolutePath();
-        while (pasta != null) {
-            Path arquivo = pasta.resolve(ARQUIVO_CONFIG);
-            if (Files.exists(arquivo)) {
-                try (InputStream in = Files.newInputStream(arquivo)) {
-                    props.load(in);
-                } catch (IOException e) {
-                    throw new IllegalStateException("Erro ao ler " + arquivo + ": " + e.getMessage(), e);
-                }
-                return props;
+        Path arquivo = procurarArquivo();
+        if (arquivo != null) {
+            try (InputStream in = Files.newInputStream(arquivo)) {
+                props.load(in);
+            } catch (IOException e) {
+                throw new IllegalStateException("Erro ao ler " + arquivo + ": " + e.getMessage(), e);
             }
-            pasta = pasta.getParent();
         }
         return props;
+    }
+
+    private static Path procurarArquivo() {
+        for (Path inicio : pontosDePartida()) {
+            for (Path pasta = inicio; pasta != null; pasta = pasta.getParent()) {
+                Path arquivo = pasta.resolve(ARQUIVO_CONFIG);
+                if (Files.exists(arquivo)) {
+                    return arquivo;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static List<Path> pontosDePartida() {
+        List<Path> pontos = new ArrayList<>();
+        pontos.add(Path.of("").toAbsolutePath());
+        try {
+            pontos.add(Path.of(JPAUtil.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
+        } catch (URISyntaxException | RuntimeException e) {
+        }
+        return pontos;
     }
 
     private static String valor(String variavelAmbiente, Properties arquivo, String chave) {
