@@ -2,8 +2,8 @@ package org.iran.controller;
 
 import org.iran.dao.local.JpaLocalDAO;
 import org.iran.dao.local.LocalDAO;
-import org.iran.dto.local.LocalDTO;
-import org.iran.dto.local.LocalResponseDTO;
+import org.iran.dto.LocalDTO;
+import org.iran.dto.LocalResponseDTO;
 import org.iran.mapper.LocalMapper;
 import org.iran.model.Local;
 
@@ -18,64 +18,63 @@ public class LocalController {
     public LocalResponseDTO add(LocalDTO dto) {
         String erro = validar(dto);
         if (erro != null) {
-            return resposta(null, "Falha na Inserção: " + erro);
+            return resposta(null, false, "Falha na Inserção: " + erro);
         }
 
         Local local = mapper.dtoToEntity(dto);
         try {
             dao.inserir(local);
-            return resposta(local, "Inserção Realizada com Sucesso!");
+            return resposta(local, true, "Inserção Realizada com Sucesso!");
         } catch (RuntimeException e) {
-            return resposta(null, "Falha na Inserção: " + e.getMessage());
+            return resposta(null, false, "Falha na Inserção: " + e.getMessage());
         }
     }
 
     public LocalResponseDTO update(LocalDTO dto) {
         if (dto.getId() == null) {
-            return resposta(null, "Falha na Alteração: id é obrigatório");
+            return resposta(null, false, "Falha na Alteração: id é obrigatório");
         }
         String erro = validar(dto);
         if (erro != null) {
-            return resposta(null, "Falha na Alteração: " + erro);
+            return resposta(null, false, "Falha na Alteração: " + erro);
         }
 
         try {
             if (dao.buscarPorId(dto.getId()) == null) {
-                return resposta(null, "Falha na Alteração: local não encontrado");
+                return resposta(null, false, "Falha na Alteração: local não encontrado");
             }
             Local local = mapper.dtoToEntity(dto);
             dao.alterar(local);
-            return resposta(local, "Alteração Realizada com Sucesso!");
+            return resposta(local, true, "Alteração Realizada com Sucesso!");
         } catch (RuntimeException e) {
-            return resposta(null, "Falha na Alteração: " + e.getMessage());
+            return resposta(null, false, "Falha na Alteração: " + e.getMessage());
         }
     }
 
-    public LocalResponseDTO delete(Long id) {
+    public LocalResponseDTO remove(long id) {
         try {
-            if (id == null || dao.buscarPorId(id) == null) {
-                return resposta(null, "Falha na Exclusão: local não encontrado");
+            if (dao.buscarPorId(id) == null) {
+                return resposta(null, false, "Falha na Exclusão: local não encontrado");
             }
             if (dao.possuiEventos(id)) {
-                return resposta(null, "Falha na Exclusão: local possui eventos vinculados");
+                return resposta(null, false, "Falha na Exclusão: local possui eventos vinculados");
             }
             dao.excluir(id);
-            LocalResponseDTO rdto = new LocalResponseDTO();
+            LocalResponseDTO rdto = resposta(null, true, "Exclusão Realizada com Sucesso!");
             rdto.setId(id);
-            rdto.setMensagem("Exclusão Realizada com Sucesso!");
             return rdto;
         } catch (RuntimeException e) {
-            return resposta(null, "Falha na Exclusão: " + e.getMessage());
+            return resposta(null, false, "Falha na Exclusão: " + e.getMessage());
         }
     }
 
-    public LocalDTO findById(Long id) {
+    public LocalResponseDTO getById(long id) {
         Local local = dao.buscarPorId(id);
         return local == null ? null : mapper.entityToDto(local);
     }
 
-    public List<LocalDTO> findAll() {
-        List<LocalDTO> dtos = new ArrayList<>();
+    public List<LocalResponseDTO> getAll() {
+        List<LocalResponseDTO> dtos = new ArrayList<>();
         for (Local local : dao.listarTodos()) {
             dtos.add(mapper.entityToDto(local));
         }
@@ -92,8 +91,9 @@ public class LocalController {
         return null;
     }
 
-    private LocalResponseDTO resposta(Local local, String mensagem) {
-        LocalResponseDTO rdto = local == null ? new LocalResponseDTO() : mapper.entityToResponseDto(local);
+    private LocalResponseDTO resposta(Local local, boolean sucesso, String mensagem) {
+        LocalResponseDTO rdto = local == null ? new LocalResponseDTO() : mapper.entityToDto(local);
+        rdto.setSucesso(sucesso);
         rdto.setMensagem(mensagem);
         return rdto;
     }

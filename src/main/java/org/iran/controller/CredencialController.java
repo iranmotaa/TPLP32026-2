@@ -4,16 +4,12 @@ import org.iran.dao.credencial.CredencialDAO;
 import org.iran.dao.credencial.JpaCredencialDAO;
 import org.iran.dao.participante.JpaParticipanteDAO;
 import org.iran.dao.participante.ParticipanteDAO;
-import org.iran.dto.credencial.CredencialDTO;
-import org.iran.dto.credencial.CredencialResponseDTO;
+import org.iran.dto.CredencialDTO;
+import org.iran.dto.CredencialResponseDTO;
 import org.iran.mapper.CredencialMapper;
 import org.iran.model.Credencial;
 import org.iran.model.Participante;
 import org.iran.model.TipoCredencial;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 public class CredencialController {
 
@@ -21,95 +17,36 @@ public class CredencialController {
     private final CredencialDAO dao = new JpaCredencialDAO();
     private final ParticipanteDAO participanteDao = new JpaParticipanteDAO();
 
-    public CredencialResponseDTO add(CredencialDTO dto) {
+    public CredencialResponseDTO emitir(CredencialDTO dto) {
         String erro = validar(dto);
-        if (erro == null && dto.getParticipanteId() == null) {
-            erro = "participante é obrigatório";
-        }
         if (erro != null) {
-            return resposta(null, "Falha na Inserção: " + erro);
+            return resposta(null, false, "Falha na Emissão: " + erro);
         }
 
         try {
-            Participante participante = participanteDao.buscarPorId(dto.getParticipanteId());
+            Participante participante = participanteDao.buscarPorId(dto.getIdParticipante());
             if (participante == null) {
-                return resposta(null, "Falha na Inserção: participante não encontrado");
+                return resposta(null, false, "Falha na Emissão: participante não encontrado");
             }
             if (participante.getCredencial() != null) {
-                return resposta(null, "Falha na Inserção: participante já possui credencial");
+                return resposta(null, false, "Falha na Emissão: participante já possui credencial");
             }
             if (dao.buscarPorCodigo(dto.getCodigo().trim()) != null) {
-                return resposta(null, "Falha na Inserção: código de credencial já está em uso");
+                return resposta(null, false, "Falha na Emissão: código de credencial já está em uso");
             }
 
             Credencial credencial = mapper.dtoToEntity(dto);
             dao.associar(participante.getId(), credencial);
-            return resposta(credencial, "Inserção Realizada com Sucesso!");
+            return resposta(credencial, true, "Credencial Emitida com Sucesso!");
         } catch (RuntimeException e) {
-            return resposta(null, "Falha na Inserção: " + e.getMessage());
+            return resposta(null, false, "Falha na Emissão: " + e.getMessage());
         }
-    }
-
-    public CredencialResponseDTO update(CredencialDTO dto) {
-        if (dto.getId() == null) {
-            return resposta(null, "Falha na Alteração: id é obrigatório");
-        }
-        String erro = validar(dto);
-        if (erro != null) {
-            return resposta(null, "Falha na Alteração: " + erro);
-        }
-
-        try {
-            Credencial credencial = dao.buscarPorId(dto.getId());
-            if (credencial == null) {
-                return resposta(null, "Falha na Alteração: credencial não encontrada");
-            }
-            Credencial outra = dao.buscarPorCodigo(dto.getCodigo().trim());
-            if (outra != null && !outra.getId().equals(credencial.getId())) {
-                return resposta(null, "Falha na Alteração: código de credencial já está em uso");
-            }
-
-            mapper.copiarDados(dto, credencial);
-            dao.alterar(credencial);
-            return resposta(credencial, "Alteração Realizada com Sucesso!");
-        } catch (RuntimeException e) {
-            return resposta(null, "Falha na Alteração: " + e.getMessage());
-        }
-    }
-
-    public CredencialResponseDTO delete(Long id) {
-        try {
-            if (id == null || dao.buscarPorId(id) == null) {
-                return resposta(null, "Falha na Exclusão: credencial não encontrada");
-            }
-            dao.excluir(id);
-            CredencialResponseDTO rdto = new CredencialResponseDTO();
-            rdto.setId(id);
-            rdto.setMensagem("Exclusão Realizada com Sucesso!");
-            return rdto;
-        } catch (RuntimeException e) {
-            return resposta(null, "Falha na Exclusão: " + e.getMessage());
-        }
-    }
-
-    public CredencialDTO findById(Long id) {
-        Credencial credencial = dao.buscarPorId(id);
-        return credencial == null ? null : mapper.entityToDto(credencial);
-    }
-
-    public List<CredencialDTO> findAll() {
-        List<CredencialDTO> dtos = new ArrayList<>();
-        for (Credencial credencial : dao.listarTodos()) {
-            dtos.add(mapper.entityToDto(credencial));
-        }
-        return dtos;
-    }
-
-    public List<String> findTipos() {
-        return Arrays.stream(TipoCredencial.values()).map(Enum::name).toList();
     }
 
     private String validar(CredencialDTO dto) {
+        if (dto.getIdParticipante() == null) {
+            return "participante é obrigatório";
+        }
         if (dto.getCodigo() == null || dto.getCodigo().isBlank()) {
             return "código é obrigatório";
         }
@@ -124,9 +61,9 @@ public class CredencialController {
         return null;
     }
 
-    private CredencialResponseDTO resposta(Credencial credencial, String mensagem) {
-        CredencialResponseDTO rdto = credencial == null
-                ? new CredencialResponseDTO() : mapper.entityToResponseDto(credencial);
+    private CredencialResponseDTO resposta(Credencial credencial, boolean sucesso, String mensagem) {
+        CredencialResponseDTO rdto = credencial == null ? new CredencialResponseDTO() : mapper.entityToDto(credencial);
+        rdto.setSucesso(sucesso);
         rdto.setMensagem(mensagem);
         return rdto;
     }

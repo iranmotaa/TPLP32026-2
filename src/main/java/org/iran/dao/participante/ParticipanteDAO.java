@@ -15,4 +15,6 @@ public interface ParticipanteDAO extends GenericDAO<Participante, Long> {
     boolean estaInscrito(Long participanteId, Long eventoId);
 
     List<Evento> listarEventos(Long participanteId);
+
+    List<Participante> listarComInscricoes();
 }

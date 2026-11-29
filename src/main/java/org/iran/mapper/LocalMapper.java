@@ -1,7 +1,7 @@
 package org.iran.mapper;
 
-import org.iran.dto.local.LocalDTO;
-import org.iran.dto.local.LocalResponseDTO;
+import org.iran.dto.LocalDTO;
+import org.iran.dto.LocalResponseDTO;
 import org.iran.model.Local;
 
 public class LocalMapper {
@@ -15,18 +15,12 @@ public class LocalMapper {
         return local;
     }
 
-    public LocalDTO entityToDto(Local entity) {
-        LocalDTO dto = new LocalDTO();
-        dto.setId(entity.getId());
-        dto.setNome(entity.getNome());
-        dto.setCapacidade(entity.getCapacidade());
-        dto.setEndereco(entity.getEndereco());
-        return dto;
-    }
-
-    public LocalResponseDTO entityToResponseDto(Local entity) {
+    public LocalResponseDTO entityToDto(Local entity) {
         LocalResponseDTO rdto = new LocalResponseDTO();
         rdto.setId(entity.getId());
+        rdto.setNome(entity.getNome());
+        rdto.setCapacidade(entity.getCapacidade());
+        rdto.setEndereco(entity.getEndereco());
         return rdto;
     }
 }

@@ -75,4 +75,11 @@ public class JpaParticipanteDAO extends JpaGenericDAO<Participante, Long> implem
                         .setParameter("id", participanteId)
                         .getResultList());
     }
+
+    @Override
+    public List<Participante> listarComInscricoes() {
+        return consulta("listar inscrições do", em ->
+                em.createQuery("SELECT DISTINCT p FROM Participante p JOIN FETCH p.eventos", Participante.class)
+                        .getResultList());
+    }
 }

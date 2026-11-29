@@ -1,24 +1,29 @@
 package org.iran;
 
 import org.iran.util.JPAUtil;
-import org.iran.view.MainFrame;
+import org.iran.view.GerenciamentoEventosFrame;
 
 import javax.swing.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 public class Main {
 
     public static void main(String[] args) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception e) {
-        }
         SwingUtilities.invokeLater(Main::iniciar);
     }
 
     private static void iniciar() {
         try {
             JPAUtil.getEntityManager().close();
-            new MainFrame().setVisible(true);
+            GerenciamentoEventosFrame view = new GerenciamentoEventosFrame();
+            view.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent e) {
+                    JPAUtil.close();
+                }
+            });
+            view.setVisible(true);
         } catch (RuntimeException | Error e) {
             Throwable causa = e;
             while (causa.getCause() != null) {

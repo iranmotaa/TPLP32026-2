@@ -1,7 +1,7 @@
 package org.iran.mapper;
 
-import org.iran.dto.evento.EventoDTO;
-import org.iran.dto.evento.EventoResponseDTO;
+import org.iran.dto.EventoDTO;
+import org.iran.dto.EventoResponseDTO;
 import org.iran.model.Evento;
 
 import java.time.LocalDate;
@@ -22,22 +22,16 @@ public class EventoMapper {
         return evento;
     }
 
-    public EventoDTO entityToDto(Evento entity) {
-        EventoDTO dto = new EventoDTO();
-        dto.setId(entity.getId());
-        dto.setNome(entity.getNome());
-        dto.setData(entity.getData() == null ? null : entity.getData().format(FORMATO_DATA));
-        dto.setDescricao(entity.getDescricao());
-        if (entity.getLocal() != null) {
-            dto.setLocalId(entity.getLocal().getId());
-            dto.setLocalNome(entity.getLocal().getNome());
-        }
-        return dto;
-    }
-
-    public EventoResponseDTO entityToResponseDto(Evento entity) {
+    public EventoResponseDTO entityToDto(Evento entity) {
         EventoResponseDTO rdto = new EventoResponseDTO();
         rdto.setId(entity.getId());
+        rdto.setNome(entity.getNome());
+        rdto.setData(entity.getData() == null ? null : entity.getData().format(FORMATO_DATA));
+        rdto.setDescricao(entity.getDescricao());
+        if (entity.getLocal() != null) {
+            rdto.setLocalId(entity.getLocal().getId());
+            rdto.setLocalNome(entity.getLocal().getNome());
+        }
         return rdto;
     }
 }
