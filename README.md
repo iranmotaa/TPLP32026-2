@@ -48,15 +48,14 @@ Se o MySQL estiver parado ou o `db.properties` não existir, a aplicação mostr
 mensagem de erro explicando o problema.
 
 ## Funcionalidades
-A janela principal (`MainFrame`) organiza o sistema em abas:
+A janela principal (`GerenciamentoEventosFrame`) tem um menu lateral e abre os cadastros em diálogos:
 
-| Aba | O que permite |
+| Página | O que permite |
 |---|---|
 | Eventos | cadastrar, consultar, alterar e excluir eventos (escolhendo o local) |
-| Locais | cadastrar, consultar, alterar e excluir locais |
-| Participantes | cadastrar, consultar, alterar e excluir participantes |
-| Credenciais | criar e associar uma credencial a um participante, alterar e excluir |
-| Inscrições | inscrever e cancelar inscrição; listar inscritos de um evento e os eventos de um participante |
+| Locais | cadastrar e consultar locais |
+| Participantes | cadastrar e consultar participantes; emitir a credencial de um participante |
+| Inscrições | inscrever e cancelar inscrição; listar por evento ou por participante |
 
 Regras principais: não é possível inscrever o mesmo participante duas vezes no mesmo evento,
 nem ultrapassar a capacidade do local; um local com eventos não pode ser excluído; ao excluir
@@ -71,5 +70,5 @@ src/main/java/org/iran
 ├── mapper/      conversões entre DTO e entidade
 ├── model/       entidades JPA
 ├── util/        infraestrutura (JPAUtil)
-└── view/        interface gráfica Swing (MainFrame e uma aba por funcionalidade)
+└── view/        interface gráfica Swing (GerenciamentoEventosFrame)
 ```
